@@ -1,0 +1,42 @@
+# Regenerates assets/Wilfried_Guets_CV.pdf whenever cv.html changes.
+name: CV PDF
+on:
+  push:
+    branches: [main]
+    paths: [cv.html, assets/style.css, .github/workflows/cv-pdf.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: cv-pdf
+  cancel-in-progress: true
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install fonts and PDF tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-sil-charis fonts-lato poppler-utils
+      - name: Print cv.html to PDF
+        run: google-chrome --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$RUNNER_TEMP/cv.pdf" "file://$PWD/cv.html"
+      - name: Check the PDF
+        run: |
+          pdftotext "$RUNNER_TEMP/cv.pdf" - | grep -q "Wilfried Guets"
+          pdfinfo "$RUNNER_TEMP/cv.pdf" | grep Pages
+          pdffonts "$RUNNER_TEMP/cv.pdf"
+      - name: Publish the PDF
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "$RUNNER_TEMP/cv.pdf" assets/Wilfried_Guets_CV.pdf
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/Wilfried_Guets_CV.pdf
+          git diff --cached --quiet && exit 0
+          git commit -m "Update CV PDF"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # A push made by this workflow does not rebuild the site, so ask for it.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
