@@ -86,3 +86,9 @@ main p{margin:0 0 1rem; max-width:42rem}
 .cv ol li{margin:.45rem 0}
 @media print{.cv ol li{margin:2.5pt 0}}
 @media print{h2.brk{break-before:page; margin-top:0}}
+/* CV in Latin Modern, the LaTeX typeface */
+@font-face{font-family:"Latin Modern Roman"; src:url(fonts/lmroman10-regular.otf) format("opentype"); font-display:swap}
+@font-face{font-family:"Latin Modern Roman"; src:url(fonts/lmroman10-bold.otf) format("opentype"); font-weight:600 700; font-display:swap}
+@font-face{font-family:"Latin Modern Roman"; src:url(fonts/lmroman10-italic.otf) format("opentype"); font-style:italic; font-display:swap}
+.cv{--serif:"Latin Modern Roman","Latin Modern",Georgia,serif; --sans:var(--serif); font-family:var(--serif)}
+@media print{.cv{font-size:10pt; line-height:1.24}.cv dt{font-size:inherit; line-height:inherit}}
